@@ -29,13 +29,11 @@
             align-items: center;
             min-height: 100vh;
             overflow: hidden;
-            /* Dynamic Background Gradient */
             background-image: 
                 radial-gradient(at 10% 10%, rgba(0, 242, 254, 0.15) 0px, transparent 50%),
                 radial-gradient(at 90% 90%, rgba(129, 140, 248, 0.15) 0px, transparent 50%);
         }
 
-        /* Main Container with Glassmorphism */
         .app-shell {
             width: 92%;
             max-width: 420px;
@@ -52,7 +50,6 @@
             overflow: hidden;
         }
 
-        /* Subtle Glow Effect on Top */
         .app-shell::before {
             content: '';
             position: absolute;
@@ -65,7 +62,6 @@
             filter: blur(2px);
         }
 
-        /* Header Styles */
         h1 {
             font-size: 1.8rem;
             font-weight: 900;
@@ -86,7 +82,6 @@
             display: block;
         }
 
-        /* ID Display Box */
         .id-display-card {
             background: rgba(0, 0, 0, 0.4);
             border: 1px solid rgba(255, 255, 255, 0.05);
@@ -108,12 +103,11 @@
             font-size: 2rem;
             font-weight: 800;
             color: var(--neon-blue);
-            font-family: 'Courier New', monospace; /* Para sa ID feel */
+            font-family: 'Courier New', monospace;
             letter-spacing: 4px;
             text-shadow: 0 0 15px rgba(0, 242, 254, 0.7);
         }
 
-        /* Status Dot Animation */
         .status-dot {
             height: 8px;
             width: 8px;
@@ -125,7 +119,6 @@
             animation: pulseStatus 2s infinite;
         }
 
-        /* Input Styles */
         .peer-input-group {
             margin-bottom: 15px;
             text-align: left;
@@ -160,7 +153,6 @@
             background: rgba(0, 0, 0, 0.5);
         }
 
-        /* Action Buttons */
         .action-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -187,7 +179,6 @@
             gap: 8px;
         }
 
-        /* Neon Glow Effect on Buttons */
         .btn-game {
             background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
             box-shadow: 0 8px 25px rgba(37, 117, 252, 0.3);
@@ -203,7 +194,6 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
         }
 
-        /* Progress Bar (2026 Style) */
         .progress-box {
             margin-top: 30px;
             background: rgba(0, 0, 0, 0.5);
@@ -211,7 +201,7 @@
             border-radius: 15px;
             border: 1px solid var(--glass-border);
             text-align: left;
-            display: none; /* Hidden initially */
+            display: none;
         }
 
         .progress-meta {
@@ -233,14 +223,13 @@
 
         .progress-bar-fill {
             height: 100%;
-            width: 0%; /* Dynamic */
+            width: 0%;
             background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
             border-radius: 4px;
             transition: width 0.3s ease;
             position: relative;
         }
         
-        /* Progress Glow */
         .progress-bar-fill::after {
             content: '';
             position: absolute;
@@ -250,7 +239,6 @@
             opacity: 0.7;
         }
 
-        /* Footer */
         .footer-logo {
             margin-top: 35px;
             font-size: 0.65rem;
@@ -258,7 +246,6 @@
             line-height: 1.6;
         }
 
-        /* Animations */
         @keyframes pulseStatus {
             0% { box-shadow: 0 0 5px #00ff7f; opacity: 1; }
             50% { box-shadow: 0 0 20px #00ff7f; opacity: 0.6; }
@@ -313,7 +300,6 @@
 </div>
 
 <script>
-    // 1. GENERATE ID (Auto-run on load)
     function generateID() {
         let id = "NS-" + Math.floor(1000 + Math.random() * 9000);
         document.getElementById('myID').innerText = id;
@@ -321,27 +307,35 @@
         console.log("ID Registered: " + id);
     }
 
-    // 2. MODERN BRIDGE LOGIC
+    // ITO NA ANG ADJUSTED FUNCTION PARA SA SKETCHWARE
     function startBridge(mode) {
         let peer = document.getElementById('peerID').value;
         if(!peer) return alert("Please enter a Peer ID!");
 
-        // Update UI
         document.getElementById('status-text').innerText = "Establishing Tunnel...";
         document.getElementById('status-text').style.color = "orange";
-        document.getElementById('peerID').disabled = true;
 
         if(mode === 'game') {
-            alert("Linking to " + peer + " for LAN Gaming. Tunnel open.");
-            // Sketchware logic handles ZeroTier/VpnService
+            // TATAWAG SA SKETCHWARE HOST
+            if(window.AndroidHost) {
+                window.AndroidHost.startTunnel(peer);
+            } else {
+                alert("Game Bridge: Linking to " + peer + ". (Preview Mode)");
+            }
+            document.getElementById('status-text').innerText = "TUNNELING ACTIVE";
+            document.getElementById('status-text').style.color = "#00ff7f";
         } else {
-            // Simulate File Transfer for UI Demo
+            // FILE SHARE LOGIC
             document.getElementById('progress-container').style.display = 'block';
             simulateFileTransfer();
+            
+            // TATAWAG DIN SA SKETCHWARE KUNG GUSTO MO NG NOTIFICATION SA ANDROID
+            if(window.AndroidHost && window.AndroidHost.onFileStart) {
+                window.AndroidHost.onFileStart(peer);
+            }
         }
     }
 
-    // 3. UI DEMO: PROGRESS BAR (Pwedeng palitan ng real logic)
     function simulateFileTransfer() {
         let percentage = 0;
         let bar = document.getElementById('bar-fill');
@@ -352,6 +346,8 @@
             if(percentage >= 100) {
                 percentage = 100;
                 clearInterval(interval);
+                document.getElementById('status-text').innerText = "TRANSFER COMPLETE";
+                document.getElementById('status-text').style.color = "#00ff7f";
                 alert("File Share Successful!");
             }
             bar.style.width = percentage + "%";
